@@ -1,0 +1,107 @@
+#marketplace-chat-cleanup {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483647;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  color: #182135;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+#marketplace-chat-cleanup [hidden],
+#marketplace-chat-cleanup[hidden] {
+  display: none !important;
+}
+
+#marketplace-chat-cleanup section {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid #cbd3df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 28px #14223d33;
+}
+
+#marketplace-chat-cleanup h2 {
+  margin: 0 0 12px;
+  color: inherit;
+  font: 650 17px/1.3 system-ui, sans-serif;
+}
+
+#marketplace-chat-cleanup .marketplace-chat-list {
+  max-height: min(290px, 45vh);
+  overflow: auto;
+}
+
+#marketplace-chat-cleanup .marketplace-chat-list label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 2px;
+  overflow-wrap: anywhere;
+}
+
+#marketplace-chat-cleanup input {
+  flex: none;
+  margin: 0;
+  accent-color: #1954a6;
+}
+
+#marketplace-chat-cleanup .marketplace-chat-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+#marketplace-chat-cleanup .marketplace-chat-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#marketplace-chat-cleanup input[type="number"] {
+  box-sizing: border-box;
+  width: 4em;
+  padding: 4px;
+  border: 1px solid #b3bed0;
+  border-radius: 6px;
+  color: #182135;
+  background: #fff;
+  font: inherit;
+}
+
+#marketplace-chat-cleanup button {
+  padding: 6px 10px;
+  border: 1px solid #b3bed0;
+  border-radius: 6px;
+  color: #182135;
+  background: #f1f4f9;
+  font: 600 13px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#marketplace-chat-cleanup > button {
+  border-color: #1954a6;
+  color: #fff;
+  background: #1954a6;
+}
+
+#marketplace-chat-cleanup button:disabled {
+  color: #626f83;
+  cursor: default;
+}
+
+#marketplace-chat-cleanup button:focus-visible,
+#marketplace-chat-cleanup input:focus-visible {
+  outline: 2px solid #1954a6;
+  outline-offset: 2px;
+}
+
+#marketplace-chat-cleanup p {
+  margin: 10px 0 0;
+}

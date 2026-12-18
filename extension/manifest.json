@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Marketplace Chat Cleanup",
+  "description": "Select and delete Marketplace conversations in batches from Messenger.",
+  "version": "0.1.3",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "marketplace-chat-cleanup@adivardhan",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "Open Marketplace Chat Cleanup"
+  },
+  "background": {
+    "scripts": ["toolbar.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.messenger.com/marketplace*"],
+      "js": ["marketplace.js"],
+      "css": ["marketplace.css"]
+    }
+  ]
+}
