@@ -13,10 +13,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npx --yes web-ext@9.4.0 lint --source-dir extension --warnings-as-errors
@@ -27,11 +27,11 @@ jobs:
     runs-on: ubuntu-latest
     concurrency: firefox-release
     outputs:
-      submit: ${{ steps.release.outputs.submit }}
+      mode: ${{ steps.release.outputs.mode }}
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -47,30 +47,35 @@ jobs:
             [[ "$GITHUB_EVENT_NAME" == push ]] && exit 0
             echo "Missing tag $tag"; exit 1
           fi
-          git diff --exit-code "refs/tags/$tag" HEAD -- extension/
           if gh release view "$tag" >/dev/null 2>&1; then
-            if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then exit 0; fi
+            if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == branch ]]; then
+              echo "mode=check" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git diff --exit-code "refs/tags/$tag" HEAD -- extension/
           else
+            git diff --exit-code "refs/tags/$tag" HEAD -- extension/
             zip="marketplace-chat-cleanup-${tag#v}.zip"
             git archive --format=zip -o "$zip" "refs/tags/$tag:extension"
             gh release create "$tag" "$zip" --verify-tag --title "Marketplace Chat Cleanup $tag" \
               --notes "Unsigned Firefox extension. Extract the ZIP and load manifest.json through about:debugging for temporary use. Deleting chats is permanent."
           fi
-          echo "submit=true" >> "$GITHUB_OUTPUT"
+          echo "mode=submit" >> "$GITHUB_OUTPUT"
 
   mozilla:
     needs: publish
-    if: needs.publish.outputs.submit == 'true'
+    if: needs.publish.outputs.mode != ''
     runs-on: ubuntu-latest
     concurrency: firefox-mozilla
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - name: Submit listed version to Mozilla
+      - name: Check Mozilla version
+        id: amo
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
@@ -79,6 +84,13 @@ jobs:
             echo "::error::Set AMO_API_KEY and AMO_API_SECRET, then run Firefox extension manually on main."
             exit 1
           fi
+          RELEASE_MODE="${{ needs.publish.outputs.mode }}" node .github/check-amo.mjs
+      - name: Submit listed version to Mozilla
+        if: steps.amo.outputs.upload == 'true'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
           jq --rawfile license LICENSE '.version.custom_license = {
             name: {"en-US": "CC0 1.0 Universal"}, text: {"en-US": $license}
           }' .github/amo.json > "$RUNNER_TEMP/amo.json"
