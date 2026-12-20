@@ -68,3 +68,19 @@ No build step or package manager is required. Edit the files in `extension/` and
 reload the temporary add-on from `about:debugging`.
 
 Released under [CC0 1.0 Universal](LICENSE).
+
+## Releases
+
+GitHub Actions runs Firefox lint on pull requests, main, and version tags.
+To release, update the manifest version, merge to main, then push the matching
+tag (for example, `git tag v0.1.4 && git push origin v0.1.4`). The workflow
+also picks up an existing tag on main if its extension files match and it
+has no GitHub release yet.
+
+The workflow publishes an unsigned ZIP on GitHub, then submits the extension
+for public listing on Mozilla Add-ons. Mozilla controls review and signing.
+Configure [Mozilla API credentials](https://addons.mozilla.org/en-US/developers/addon/api/key/)
+as Actions secrets `AMO_API_KEY` (JWT issuer) and `AMO_API_SECRET` (JWT secret).
+If credentials are missing, add them and re-run the failed Mozilla job.
+Manual dispatch on main retries submission for the matching tag. Check the
+Mozilla dashboard first to avoid resubmitting an accepted version.

@@ -1,0 +1,8 @@
+{
+  "categories": {"firefox": ["social-communication"]},
+  "summary": {"en-US": "Select and delete Marketplace conversations in batches from Messenger."},
+  "description": {"en-US": "Open the English-language Messenger Marketplace inbox and choose individual chats, the top 1–20, or all loaded chats. Review your selection before confirming permanent deletion. Keep the tab open while the extension uses Messenger’s own controls to delete each chat. You can stop after the current chat. This independent extension is not affiliated with Meta."},
+  "version": {
+    "approval_notes": "No build step. Use Firefox desktop with an English-language Messenger account and disposable Marketplace chats at https://www.messenger.com/marketplace. Select Bulk delete chats, choose a test chat, then Delete selected. Cancel to leave it intact. Confirm only with disposable conversations because deletion is permanent."
+  }
+}
